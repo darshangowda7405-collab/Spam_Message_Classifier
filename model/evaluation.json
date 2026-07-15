@@ -1,0 +1,47 @@
+{
+    "accuracy": 0.9844810863239574,
+    "precision": 0.9516129032258065,
+    "recall": 0.921875,
+    "f1_score": 0.9365079365079365,
+    "confusion_matrix": {
+        "tn": 897,
+        "fp": 6,
+        "fn": 10,
+        "tp": 118
+    },
+    "classification_report": {
+        "ham": {
+            "precision": 0.9889746416758545,
+            "recall": 0.9933554817275747,
+            "f1-score": 0.9911602209944751,
+            "support": 903.0
+        },
+        "spam": {
+            "precision": 0.9516129032258065,
+            "recall": 0.921875,
+            "f1-score": 0.9365079365079365,
+            "support": 128.0
+        },
+        "accuracy": 0.9844810863239574,
+        "macro avg": {
+            "precision": 0.9702937724508305,
+            "recall": 0.9576152408637874,
+            "f1-score": 0.9638340787512059,
+            "support": 1031.0
+        },
+        "weighted avg": {
+            "precision": 0.984336132925509,
+            "recall": 0.9844810863239574,
+            "f1-score": 0.9843750683133141,
+            "support": 1031.0
+        }
+    },
+    "dataset_stats": {
+        "total_rows": 5151,
+        "ham_count": 4510,
+        "spam_count": 641,
+        "is_split_evaluation": true,
+        "vocabulary_size": 6470
+    },
+    "trained_at": "2026-07-15 09:23:37"
+}

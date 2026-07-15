@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spam Message Classifier - Machine Learning Web App</title>
+    <meta name="description" content="A premium Machine Learning web application that classifies messages as SPAM or HAM using Multinomial Naive Bayes, running entirely in the browser.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="bg-glow"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="glass-blob blob-1"></div>
+    <div class="glass-blob blob-2"></div>
+    <div class="glass-blob blob-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-logo-section">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                        <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                    </svg>
+                </div>
+                <div class="header-titles">
+                    <h1 class="app-title">Spam Message Classifier</h1>
+                    <p class="app-subtitle">Machine Learning using Naive Bayes</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div id="model-status-indicator" class="model-status loading">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Loading Model...</span>
+                </div>
+                
+                <button id="theme-toggle" class="icon-btn" aria-label="Toggle Theme">
+                    <svg class="sun-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Setup/Not Trained Overlay Alert (Hidden by default) -->
+        <div id="setup-alert" class="setup-alert-card hidden">
+            <div class="alert-icon">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                </svg>
+            </div>
+            <div class="alert-content">
+                <h3>ML Model Not Trained</h3>
+                <p>To classify messages, the application requires the trained model coefficients. Please place your training dataset in <code>data/dataset.csv</code> and run the Python scripts to train and export the model.</p>
+                <div class="steps-box">
+                    <strong>Run these commands in your terminal:</strong>
+                    <pre><code># 1. Install dependencies
+pip install numpy pandas scikit-learn
+
+# 2. Train the model using your dataset
+python python/train_model.py
+
+# 3. Export parameters for the browser
+python python/export_model.py</code></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace -->
+        <main class="main-grid">
+            
+            <!-- Left Side: Inputs -->
+            <section class="card input-card">
+                <div class="card-header">
+                    <h2>Analyze Message</h2>
+                    <span class="card-desc">Type or paste a message to test the classifier</span>
+                </div>
+                
+                <div class="input-wrapper">
+                    <textarea id="message-input" placeholder="Enter a message..." maxlength="2000"></textarea>
+                    
+                    <div class="counters">
+                        <span id="char-counter">0 / 2000 characters</span>
+                        <span id="word-counter">0 words</span>
+                    </div>
+                </div>
+
+                <div class="example-box">
+                    <span class="example-label">Try Examples:</span>
+                    <div class="example-buttons">
+                        <button class="btn btn-secondary example-btn" data-type="ham" data-text="Hey, are you free for a call around 6 PM? Just wanted to catch up on the project status. Let me know.">Ham (Normal)</button>
+                        <button class="btn btn-secondary example-btn" data-type="spam" data-text="URGENT! Your mobile number has been selected as the £2000 Star Prize winner! Call 09066364581 now to claim. No. 150p/min">Spam (Urgent)</button>
+                        <button class="btn btn-secondary example-btn" data-type="ham" data-text="Thanks for the update. I will review the document and send you my feedback by tomorrow morning. Have a great evening!">Ham (Work)</button>
+                        <button class="btn btn-secondary example-btn" data-type="spam" data-text="FREE Entry! Win ₹50,000 cash prizes weekly. Text WIN to 80082 to get started. T&C Apply. Click www.win50k.com">Spam (Prizes)</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button id="predict-btn" class="btn btn-primary" disabled>
+                        <span class="btn-text">Predict Message</span>
+                        <span class="spinner hidden"></span>
+                    </button>
+                    <button id="clear-btn" class="btn btn-outline" disabled>Clear</button>
+                </div>
+            </section>
+
+            <!-- Right Side: Predictions -->
+            <div class="sidebar-column">
+                
+                <!-- Prediction Result Card (Empty/Hidden Initially) -->
+                <section id="result-card" class="card result-card empty-state">
+                    <div class="empty-state-content">
+                        <div class="result-placeholder-icon">
+                            <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                        <h3>Prediction Results</h3>
+                        <p>Write a message and click the predict button to see whether it is classified as spam or ham.</p>
+                    </div>
+
+                    <!-- Scanning Loader -->
+                    <div class="scanning-loader hidden">
+                        <div class="pulse-ring"></div>
+                        <div class="scanner-bar"></div>
+                        <span>Analyzing Text Semantics...</span>
+                    </div>
+
+                    <!-- Populated Result Content -->
+                    <div class="result-content hidden">
+                        <div class="result-badge-wrapper">
+                            <span id="result-badge" class="badge">SPAM MESSAGE</span>
+                        </div>
+                        
+                        <div class="metrics-grid">
+                            <div class="metric-item">
+                                <span class="metric-lbl">Confidence</span>
+                                <span id="conf-val" class="metric-val">0.00%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-lbl">Class Verdict</span>
+                                <span id="verdict-val" class="metric-val">SPAM</span>
+                            </div>
+                        </div>
+
+                        <div class="probs-section">
+                            <h4>Probability Breakdown</h4>
+                            
+                            <div class="prob-row">
+                                <div class="prob-lbl-row">
+                                    <span>Spam Probability</span>
+                                    <span id="spam-prob-pct">0.0%</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div id="spam-prob-bar" class="progress-bar spam-bar" style="width: 0%"><div class="bar-glow"></div></div>
+                                </div>
+                            </div>
+                            
+                            <div class="prob-row">
+                                <div class="prob-lbl-row">
+                                    <span>Ham (Normal) Probability</span>
+                                    <span id="ham-prob-pct">0.0%</span>
+                                </div>
+                                <div class="progress-container">
+                                    <div id="ham-prob-bar" class="progress-bar ham-bar" style="width: 0%"><div class="bar-glow"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Prediction History -->
+        <section class="card history-card">
+            <div class="card-header history-header">
+                <div>
+                    <h2>Classification History</h2>
+                    <span class="card-desc">Predictions saved on your local device</span>
+                </div>
+                <button id="clear-history-btn" class="btn btn-danger-outline hidden">Clear History</button>
+            </div>
+            
+            <div id="history-list" class="history-list">
+                <!-- Compact history cards will be dynamically rendered here -->
+                <div class="history-empty">No classifications in history yet.</div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>Created by <strong>Darshan Gowda M G</strong></p>
+            <p class="footer-small">Multinomial Naive Bayes ML Spam message classifier runs fully in browser storage. No server side API. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="script.js"></script>
+</body>
+</html>
